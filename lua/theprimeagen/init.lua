@@ -43,6 +43,20 @@ autocmd({ "BufWritePre" }, {
     command = [[%s/\s\+$//e]],
 })
 
+local function reload_changed_files()
+    if vim.api.nvim_get_mode().mode == "n" and vim.fn.getcmdwintype() == "" then
+        vim.cmd("checktime")
+    end
+end
+
+autocmd({ "FocusGained", "BufEnter", "CursorHold" }, {
+    group = ThePrimeagenGroup,
+    pattern = "*",
+    callback = reload_changed_files,
+})
+
+vim.uv.new_timer():start(1000, 1000, vim.schedule_wrap(reload_changed_files))
+
 autocmd('LspAttach', {
     group = ThePrimeagenGroup,
     callback = function(e)
