@@ -61,3 +61,10 @@ vim.keymap.set("n", "<leader>mr", "<cmd>CellularAutomaton make_it_rain<CR>");
 vim.api.nvim_create_user_command("Bda", function()
   vim.cmd("%bd")
 end, { desc = "Delete all buffers" })
+
+vim.api.nvim_create_user_command("CopySql", function(opts)
+  local lines = vim.api.nvim_buf_get_lines(0, opts.line1 - 1, opts.line2, false)
+  local kept = vim.tbl_filter(function(l) return not l:match("^%s*%-%-") end, lines)
+  vim.fn.setreg("+", table.concat(kept, "\n"))
+  vim.notify(("copied %d lines, dropped %d comment lines"):format(#kept, #lines - #kept))
+end, { range = "%", desc = "Copy the buffer or range to the clipboard without -- comment lines" })
